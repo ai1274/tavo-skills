@@ -1,0 +1,12 @@
+interface:
+  display_name: "Graphify"
+  short_description: "Explicit Graphify build, update, read-only query, and export routing"
+  default_prompt: >-
+    Use $graphify when the current user task explicitly requests a Graphify operation
+    or use of an existing graphify-out, including through $tavo. Keep direct JSON
+    inspection read-only: no install, network, rebuild, reflect, save-result, or
+    generated files. Before any mutating mode, disclose and obtain authorization
+    for installation, network/provider egress, generated outputs, database
+    changes, hooks, and long-running processes separately. In Tavo workspaces,
+    treat graph evidence as supplementary and re-read current instruction,
+    contract, source, test, and build owners before making current claims.

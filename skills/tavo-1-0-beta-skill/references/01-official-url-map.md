@@ -140,9 +140,9 @@ Archived inventories describe what is bundled, not an execution plan. Inspect sc
 
 - `scripts/fetch_official_docs.py`: crawl the current official docs site into a timestamped local evidence folder and emit `url_map.json`.
 - `scripts/normalize_official_docs.py`: turn a docs crawl into a durable manifest with topic, hash, line count, and reference routing metadata.
-- `scripts/dump_mcp_surface.py`: read/list the connected Tavo MCP server surface and redact authorization values in saved output.
+- `scripts/dump_mcp_surface.py --strict-public`: negotiate a direct MCP session, list the public surface and read exposed documentation and schemas. See the [connection runbook](11-mcp-runtime.md).
 - `scripts/compare_mcp_surfaces.py`: compare two raw redacted MCP surface dumps and report added/removed tools, resources, templates, prompts, plus changed common tool schemas/descriptions.
-- `scripts/test_dump_mcp_surface.py`: verify the strict MCP gate requires all five top-level reads, every selected runtime document, and a successful read-only `tavo_status` call.
+- `scripts/test_dump_mcp_surface.py`: test both gate modes and the direct HTTP client against mocked JSON/SSE, sessions, pagination and credential boundaries.
 - `scripts/normalize_mcp_surface.py`: turn a redacted MCP dump into a compact tools/resources/templates index with risk labels.
 - `scripts/tavo_mcp_client.py`: call Tavo MCP JSON-RPC methods and tools through the correct `tools/call` path with redacted output by default.
 - `scripts/tavo_phone_capture.py`: capture ADB device state, Tavo package/window state, UIAutomator XML, and screenshot evidence.
@@ -247,9 +247,11 @@ Archived inventories describe what is bundled, not an execution plan. Inspect sc
 | `references/34-tavo-150-mcp-evidence.md` | Redacted 2026-09-15 Tavo MCP 1.5.0 read-only snapshot, resource and schema hashes, byte-identical 1.3.2 delta, and unknown boundaries. |
 | `references/35-tavo-160-mcp-evidence.md` | Redacted 2026-09-23 Tavo MCP 1.6.0 read-only snapshot, 16 added tools, changed docs and chat-theme schema, and unknown boundaries. |
 | `references/36-tavo-190-mcp-evidence.md` | Historical 2026-11-07 Tavo MCP 1.9.0 discovery and complete public-resource/tool-descriptor comparison baseline. |
-| [1.12.0 MCP evidence](39-tavo-1120-mcp-evidence.md) | Public discovery, resource comparison and synthetic plugin checks. |
-| `references/38-tavo-1110-mcp-evidence.md` | 1.11.0 public discovery, schema/resource deltas and proof boundaries. |
 | `references/37-tavo-1100-mcp-evidence.md` | Historical 1.10.0 comparison with 1.9.0. |
+| `references/38-tavo-1110-mcp-evidence.md` | 1.11.0 public discovery, schema/resource deltas and proof boundaries. |
+| [`references/39-tavo-1120-mcp-evidence.md`](39-tavo-1120-mcp-evidence.md) | 1.12.0 public discovery, Decisions API and plugin custom events. |
+| [`references/40-tavo-1150-mcp-evidence.md`](40-tavo-1150-mcp-evidence.md) | Historical 1.15.0 public discovery. |
+| [`references/41-tavo-1160-mcp-evidence.md`](41-tavo-1160-mcp-evidence.md) | Dated 2026-12-13 read-only 1.16.0 instance discovery and plugin compatibility facts. |
 | `references/historical/deprecated-claims.md` | Historical claims from old skills that must not silently enter new answers. |
 
 ## Skeleton Maintenance
@@ -260,6 +262,6 @@ Before accepting skeleton or reference edits, run:
 python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py tavo-1-0-beta-skill
 ```
 
-For product facts, refresh official docs with fail-closed `scripts/fetch_official_docs.py`, normalize with `scripts/normalize_official_docs.py`, and reread MCP runtime state with `scripts/dump_mcp_surface.py --strict` when a connected phone is available.
+Refresh official docs with fail-closed `scripts/fetch_official_docs.py` and normalize with `scripts/normalize_official_docs.py`. Refresh the authorized MCP public surface with `scripts/dump_mcp_surface.py --strict-public`.
 
 Keep 1.10.0 and earlier captures under their original version and date as comparison baselines. Never distribute raw/private phone captures as skill assets.

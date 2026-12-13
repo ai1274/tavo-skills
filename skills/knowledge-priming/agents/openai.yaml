@@ -1,0 +1,6 @@
+interface:
+  display_name: "Knowledge Priming"
+  short_description: "Load project facts before work"
+  default_prompt: "Use $knowledge-priming to identify the project's stack, structure, and conventions from its knowledge base and current project files."
+policy:
+  allow_implicit_invocation: true

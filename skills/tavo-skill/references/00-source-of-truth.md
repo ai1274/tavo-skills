@@ -1,22 +1,31 @@
 # Source Of Truth
 
-> 公开发行收录说明与摘要。完整官网镜像及现场捕获保存在本地，来源与复核方法见[技术文档与证据](public-release-sources.md)。
+> 公开发行收录技能说明与去敏摘要。官网全文和现场捕获不随包分发，获取方式见[技术文档与证据](public-release-sources.md)。
 
 This file defines how the Tavo skill decides what is current, what is inferred, and what is historical.
 
 ## Current Official Documentation Baseline
 
-- `official-current`: the 2026-11-23 [official documentation check](public-release-sources.md#2026-11-23-技术文档核对) compared 18 Chinese technical chapters; four changed and 14 remained unchanged since 2026-11-20. The public repository links to the original pages instead of bundling the snapshots. This targeted comparison does not establish host compatibility.
+- The `official-current` corpus in `references/official-current/` covers 19 selected Chinese technical chapters verified on 2026-11-27. The refresh updates nine chapters, retains nine byte-for-byte and adds `navigation-uri`. The manifest records the export and per-page hashes. [2026-11-27 官方资料来源](public-release-sources.md#2026-11-27-技术文档核对)
+- Historical 2026-11-23 sync updated `javascript-api`, `plugin-development`, `theme-development` and `theme-development-guide`. 2026-11-23 sync manifest（本地记录 `../assets/official-docs/targeted-sync-20261123.json`，不随公开包分发）
+- Historical 2026-11-20 sync updated two chapters and added `decision-api`. 2026-11-20 sync manifest（本地记录 `../assets/official-docs/targeted-sync-20261120.json`，不随公开包分发）
+- Historical 2026-11-18 export was 929061 bytes (SHA-256 `ba75e17bb08cef3dd00bccf86556decfdb3c7f526a3fd5c258f8b6de90100a71`). Its 17-page sync updated five files and retained twelve. 2026-11-18 sync manifest（本地记录 `../assets/official-docs/targeted-sync-20261118.json`，不随公开包分发）
 - Historical 2026-11-07 export: 863586 bytes, SHA-256 `e93093136e1845e3a6cf30fda59a1bc7bd899134b19d0302bb3d4a2fedde6cc4`; its 16-page sync changed six bodies and retained ten versus 2026-10-03.
 - The retained 2026-09-23 public-index check listed 84 `/cn` links with the old `/cn/guides/chat/import-export/` URL absent. The 2026-11-07 and 2026-11-14 targeted full-export checks did not repeat a full-site crawl or recheck that link count. Content synchronization is not runtime reliability proof.
+
+## Latest Captured MCP Snapshot
+
+On 2026-12-13, the user-authorized local Tavo MCP session reported server `1.16.0` and both App version tools confirmed build `1160`. The read-only public capture recorded 112 tools, 21 resources, eight templates, zero prompts, and all 19 advertised public resource bodies. It verifies this instance only—not a universal release or host-execution claim. [1.16.0 evidence](../../tavo-1-0-beta-skill/references/41-tavo-1160-mcp-evidence.md). The 2026-11-27 `1.15.0` snapshot is retained for historical comparison.
+
+## Historical 1.12.0 MCP Snapshot
+
+On 2026-11-20, the version tools returned Tavo `1.12.0` and app build `1120`. MCP negotiated `2025-06-18` and exposed 112 tools, 21 resources, 8 resource templates and 0 prompts. Of the 19 public resources read, only `tavo://docs/tavojs` and `tavo://docs/plugins` differed from 1.11.0. Tool descriptors and schemas matched. The capture verifies discovery and public declarations. [1.12.0 MCP evidence](../../tavo-1-0-beta-skill/references/39-tavo-1120-mcp-evidence.md) · [1.11.0 MCP evidence](../../tavo-1-0-beta-skill/references/38-tavo-1110-mcp-evidence.md)
 
 ## Retained 0.92 Evidence Baseline
 
 - `prior-version`: complete 83-page crawl fetched on 2026-07-16, stored in `assets/official-docs/text-20260716/`, `assets/official-docs/official_manifest-20260716.json`, and `assets/official-docs/url_map-20260716.json`. It is a 0.92-era comparison baseline, not the current official snapshot.
 - `prior-version/mcp-runtime`: redacted Tavo `0.92.0` surface stored in `assets/schemas/mcp-surface-0.92.0-20260716.json` with compact index `assets/schemas/mcp-surface-index-0.92.0-20260716.json`.
 - `prior-version/live-verified`: the 2026-07-16 ADB/MCP readiness gate plus the redacted 2026-07-17 atomic matrix in `assets/evidence/0.92.0/20260717-live-matrix.json`. The matrix promotes only its named 0.92 assertions: eight core cases passed; F05 notifications, F09 generation sources, and F11 TTS remain mixed. Package/update/Backup B roundtrips and bounded theme, voice-rule, ASR/TTS/image, and NovelAI UI/integration results are recorded separately. Prior 0.91 artifacts remain version-scoped controls.
-
-For MCP schemas and inventory, start with the [1.12.0 MCP public summary](../../tavo-1-0-beta-skill/references/39-tavo-1120-mcp-evidence.md). Do not promote dated observations to live evidence.
 
 The user-provided Tavo 1.1 official announcement is `release-announcement` evidence for the declared update list summarized in `references/02-capabilities-overview.md`. It is `official-only`: it does not replace current MCP descriptors or prove UI, write, persistence, performance, fix, Android, or iOS behavior.
 
@@ -26,7 +35,7 @@ The retained site crawl had no dedicated release-notes page. Verify the relevant
 
 For **declared capabilities and field shapes**:
 
-1. `official-current`: the relevant [official source page](01-official-url-map.md), or the optional local technical corpus for its selected 18 chapters.
+1. Use the `official-current` corpus for its 19 selected chapters and the relevant official page for other topics.
 2. `release-announcement`: versioned official release bullets used to identify likely deltas and tests.
 3. `mcp-runtime`: live tools, resources, schemas, runtime docs, and read-only app state from the connected phone.
 4. `historical`: older Tavo-family skills, old probe logs, and old generated guides.
@@ -77,7 +86,7 @@ For non-trivial capability answers, state the evidence tier briefly:
 ```bash
 python3 scripts/fetch_official_docs.py --output /tmp/tavo-official-docs-current
 python3 scripts/normalize_official_docs.py
-python3 scripts/dump_mcp_surface.py --strict --output /tmp/tavo-mcp-surface-current
+python3 ../tavo-1-0-beta-skill/scripts/dump_mcp_surface.py --strict-public --output /tmp/tavo-mcp-surface-current
 ```
 
 The complete official-doc text under `assets/official-docs/text-20260716/` is retained 0.92-era evidence. The 2026-07-10 snapshot is the 0.91-era comparison baseline. Use the current corpus and version evidence linked above instead.

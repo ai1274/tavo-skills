@@ -11,9 +11,9 @@ description: "实现和验证 Tavo TPG v2、TavoJS、主题、高级渲染与 We
 
 实现或修复 App 右侧边栏 → WebView → 插件内技能应用时，读[侧栏技能应用与自动配置](references/sidebar-skill-application.md)，复用目标工程的注册、配置和执行实现。
 
-1. **定位执行面。** 插件 `entry.js`/scoped `tavo`、主题脚本、消息/高级渲染脚本、EJS、原生 in-chat Tool Calling、外部 MCP 各有独立边界。按目标上下文核对同名 API、生命周期、权限和数据可见性。不要从跨层同名推断能力。
+1. **定位执行面。** 插件 `entry.js`/scoped `tavo`、主题脚本、消息/高级渲染脚本、EJS、原生 Tool Calling、脚本访问 MCP 服务和入站 MCP 各有独立边界。按目标上下文核对 API、生命周期、权限和数据可见性。
 2. **约束最小变更。** 复用当前源码 owner、入口和测试 seam。行为缺陷先建立能命中问题的回归，纯样式或文档改动做定向检查。按下文核对新 TPG 的必填内容，通过项目 builder 生成包，不直接改 `dist`、生成 panel 或归档。人工源文件是不是生成物由目标合同/builder 决定。
-3. **算真实最低版本。** 根据实际使用能力的 `since` 与版本门禁，取所需最低版本的最大值作为 `minAppVersion`，再与项目的支持范围核对。1.10.0 提供基础 `list`/`when`。1.11.0 增加 `header`、`placeholder`、textarea 行数和列表默认记录的 `$t`。核查 `header.when` 的作用范围仅限标题，并分别处理列表空数组与重置默认值。1.12.0 的只读快照记录了 `tavo.decision.evaluate` 与插件自定义事件的声明。使用这两项时，先核验目标宿主的版本支持情况，再声明 `minAppVersion`。[1.11.0 表单差异](../tavo-1-0-beta-skill/references/38-tavo-1110-mcp-evidence.md) · [1.12.0 声明变化](../tavo-1-0-beta-skill/references/39-tavo-1120-mcp-evidence.md) · [官方插件开发](https://docs.tavoai.dev/cn/guides/plugin-development/)。
+3. **算真实最低版本。** 根据实际使用能力的兼容表 `since` 与 `affectsMinimum` 门禁，取 `affectsMinimum: true` 的能力中最高最低版本作为 `minAppVersion`；不要直接使用服务器的当前版本。1.10.0–1.12.0 的历史差异见各自证据。1.16.0 MCP 当前声明：`contributes.htmlFragments.fullscreen` 和 `tavo.app.getEnvironment()` 的最低版本均为 `1.16.0`。若使用全屏聊天片段，要求 `fullscreen: true` 和 `minAppVersion >= 1.16.0`，由宿主打开时先隐藏并按需经 `tavo.ui.open(fragmentId)` 打开；核对系统安全区、右上角关闭控件、关闭回调与订阅清理。横屏仅在玩法确有需要时声明 `orientation: "landscape"`。只有当前目标版本的同会话 schema 或已同步官方文档可以成为验证依据。[当前版本 MCP 证据](../tavo-1-0-beta-skill/references/41-tavo-1160-mcp-evidence.md) · [插件开发](https://docs.tavoai.dev/cn/guides/plugin-development/)。
 4. **验证到用户要求的层。** 语法/schema → 聚焦测试 → 目标 package/builder → [产物核验](references/artifact-validation-playbook.md) → 经授权的目标宿主/数据 readback。前一层不替代后一层。
 
 ## 新建或补全 TPG 项目

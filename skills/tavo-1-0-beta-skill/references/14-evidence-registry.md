@@ -4,6 +4,8 @@
 
 Use the evidence registry to keep Tavo answers tied to proof instead of memory, old skills, or plausible guesses.
 
+Current public evidence is indexed in [Source Of Truth](00-source-of-truth.md) and the [1.16.0 MCP summary](41-tavo-1160-mcp-evidence.md). Retained `mcp-runtime` and `live-verified` rows remain scoped to their recorded dates and versions.
+
 ## Registry Contract
 
 Every non-trivial product claim should have a registry row when it is used repeatedly or when it answers a boundary question such as "can Tavo do X?".
@@ -23,7 +25,7 @@ Required fields:
 - `retention`: whether phone-side validation files/objects were retained, restored, or cleaned up.
 - `notes`: short operational notes.
 
-The machine-readable registry lives at `assets/evidence/registry.json`. Its formal schema is `assets/schemas/evidence-registry.schema.json`; `scripts/validate_tavo_artifact.py --kind registry` and `scripts/audit_tavo_skill.py` enforce the same enums and claim contract.
+The complete machine-readable registry is maintained in the local evidence workspace. The public bundle provides [evidence-registry.schema.json](../assets/schemas/evidence-registry.schema.json) and [validate_tavo_artifact.py](../scripts/validate_tavo_artifact.py). Run `python scripts/validate_tavo_artifact.py --kind registry <registry.json>` from this skill directory to validate an independently prepared registry against the supported enums and claim contract.
 
 ## Verdict Meanings
 

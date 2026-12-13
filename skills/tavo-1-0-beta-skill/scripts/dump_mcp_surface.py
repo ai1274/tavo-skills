@@ -11,24 +11,21 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
-import os
 import sys
+import tempfile
 import urllib.parse
-import urllib.request
 from pathlib import Path
 from typing import Any
 
+from tavo_mcp_client import REQUESTED_PROTOCOL_VERSION, McpClient, redact_credentials, resolve_endpoint
 
-REQUESTED_PROTOCOL_VERSION = "2025-06-18"
-
-
-READ_METHODS = [
-    ("initialize", {"protocolVersion": REQUESTED_PROTOCOL_VERSION, "capabilities": {}, "clientInfo": {"name": "codex-tavo-skill", "version": "0.2"}}),
-    ("tools/list", {}),
-    ("resources/list", {}),
-    ("resources/templates/list", {}),
-    ("prompts/list", {}),
-]
+COLLECTIONS = {
+    "tools/list": "tools",
+    "resources/list": "resources",
+    "resources/templates/list": "resourceTemplates",
+    "prompts/list": "prompts",
+}
+READ_METHODS = ("initialize", *COLLECTIONS)
 
 DOC_RESOURCES = [
     "tavo://capabilities",
@@ -54,47 +51,25 @@ RESOURCE_READ_KEYWORDS = (
 )
 
 
-def load_endpoint(path: Path | None) -> dict[str, str]:
-    if not path or not path.exists():
-        return {}
-    data = json.loads(path.read_text(encoding="utf-8"))
-    return {
-        "url": data.get("url") or data.get("lan_url") or data.get("local_url") or "",
-        "auth": data.get("auth") or data.get("authorization") or data.get("token") or "",
-    }
-
-
-def rpc(url: str, auth: str, method: str, params: dict[str, Any], request_id: int) -> dict[str, Any]:
-    headers = {"Content-Type": "application/json"}
-    if auth:
-        headers["Authorization"] = auth if auth.lower().startswith("bearer ") else f"Bearer {auth}"
-    payload = json.dumps({"jsonrpc": "2.0", "id": request_id, "method": method, "params": params}).encode("utf-8")
-    req = urllib.request.Request(url, data=payload, headers=headers, method="POST")
-    with urllib.request.urlopen(req, timeout=20) as response:
-        return json.loads(response.read().decode("utf-8", errors="replace"))
-
-
 def scrub_url(url: str) -> str:
-    parsed = urllib.parse.urlparse(url)
-    host = parsed.hostname or ""
-    if parsed.port:
-        host = f"{host}:{parsed.port}"
-    return urllib.parse.urlunparse((parsed.scheme, host, parsed.path, "", "", ""))
+    parsed = urllib.parse.urlsplit(url)
+    return urllib.parse.urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
 
 
 def redact_endpoint(url: str, auth: str) -> dict[str, str]:
     return {"url": scrub_url(url), "auth": "<redacted>" if auth else ""}
 
 
-def resource_uris_from_list(call_result: dict[str, Any]) -> list[str]:
+def resource_uris_from_list(call_result: dict[str, Any], include_runtime: bool = False) -> list[str]:
     resources = ((call_result.get("result") or {}).get("resources") or [])
     uris: list[str] = []
     for resource in resources:
         uri = resource.get("uri")
         if not isinstance(uri, str):
             continue
-        lowered = uri.lower()
-        if any(keyword in lowered for keyword in RESOURCE_READ_KEYWORDS):
+        if include_runtime and any(keyword in uri.lower() for keyword in RESOURCE_READ_KEYWORDS):
+            uris.append(uri)
+        elif uri == "tavo://capabilities" or uri.startswith(("tavo://docs/", "tavo://schemas/")):
             uris.append(uri)
     return uris
 
@@ -127,15 +102,15 @@ def summarize_surface(result: dict[str, Any]) -> dict[str, Any]:
         "promptCount": len(prompts),
         "failedCalls": sorted(method for method, call in calls.items() if not call_has_result(call)),
         "failedResourceReads": sorted(uri for uri, status in docs_read.items() if status == "error"),
-        "statusToolCallOk": call_has_result(status_call),
+        "statusToolCallOk": call_has_result(status_call) and not status_call["result"].get("isError"),
         "docReadStatus": docs_read,
     }
 
 
-def strict_failures(result: dict[str, Any]) -> list[str]:
+def strict_failures(result: dict[str, Any], include_runtime: bool = True) -> list[str]:
     failures = [
         f"call:{method}"
-        for method, _ in READ_METHODS
+        for method in READ_METHODS
         if not call_has_result((result.get("calls") or {}).get(method, {}))
     ]
     failures.extend(
@@ -143,100 +118,93 @@ def strict_failures(result: dict[str, Any]) -> list[str]:
         for uri, call in sorted((result.get("resource_reads") or {}).items())
         if not call_has_result(call)
     )
-    if not call_has_result(result.get("status_tool_call") or {}):
+    status = result.get("status_tool_call") or {}
+    if include_runtime and (not call_has_result(status) or status["result"].get("isError")):
         failures.append("tool:tavo_status")
     return failures
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description="Dump read-only Tavo MCP surface.")
-    parser.add_argument("--endpoint-json", default="/tmp/tavo_mcp_endpoint.json")
-    parser.add_argument("--url", default=os.environ.get("TAVO_MCP_URL", ""))
-    parser.add_argument("--auth", default=os.environ.get("TAVO_MCP_AUTH", ""))
-    parser.add_argument("--output", default="")
-    parser.add_argument("--require-initialize", action="store_true")
-    parser.add_argument("--require-tools-list", action="store_true")
-    parser.add_argument(
-        "--strict",
-        action="store_true",
-        help="Require all five top-level reads, all selected documentation resources, and a read-only tavo_status tools/call.",
-    )
-    args = parser.parse_args()
-
-    endpoint = load_endpoint(Path(args.endpoint_json).expanduser() if args.endpoint_json else None)
-    url = args.url or endpoint.get("url", "")
-    auth = args.auth or endpoint.get("auth", "")
-    if not url:
-        print("No MCP URL found. Provide --url, TAVO_MCP_URL, or --endpoint-json.", file=sys.stderr)
-        return 2
-
-    if args.output:
-        output_dir = Path(args.output).expanduser()
-    else:
-        stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-        output_dir = Path(f"/tmp/tavo-mcp-surface-{stamp}")
-    output_dir.mkdir(parents=True, exist_ok=True)
-
+def capture_surface(client: McpClient, include_runtime: bool = False) -> dict[str, Any]:
     result: dict[str, Any] = {
         "dumped_at": dt.datetime.now(dt.timezone.utc).isoformat(),
         "requested_protocol_version": REQUESTED_PROTOCOL_VERSION,
-        "endpoint": redact_endpoint(url, auth),
+        "endpoint": redact_endpoint(client.url, client.authorization),
         "calls": {},
         "resource_reads": {},
         "status_tool_call": {},
     }
 
-    next_id = 1
-    for method, params in READ_METHODS:
-        try:
-            result["calls"][method] = rpc(url, auth, method, params, next_id)
-        except Exception as exc:  # noqa: BLE001 - preserve diagnostic detail in artifact
-            result["calls"][method] = {"error": str(exc)}
-        next_id += 1
+    try:
+        result["calls"]["initialize"] = client.initialize()
+    except ValueError as exc:
+        result["calls"]["initialize"] = {"error": str(exc)}
+    if call_has_result(result["calls"]["initialize"]):
+        for method, collection in COLLECTIONS.items():
+            try:
+                result["calls"][method] = client.list_all(method, collection)
+            except ValueError as exc:
+                result["calls"][method] = {"error": str(exc)}
 
-    dynamic_doc_uris = resource_uris_from_list(result["calls"].get("resources/list", {}))
-    uris_to_read = []
-    for uri in [*DOC_RESOURCES, *dynamic_doc_uris]:
-        if uri not in uris_to_read:
-            uris_to_read.append(uri)
+        listed_uris = resource_uris_from_list(result["calls"]["resources/list"], include_runtime)
+        uris_to_read = dict.fromkeys([*DOC_RESOURCES, *listed_uris] if include_runtime else listed_uris)
+        for uri in uris_to_read:
+            try:
+                response = client.request("resources/read", {"uri": uri})
+                if call_has_result(response) and not isinstance(response["result"].get("contents"), list):
+                    raise ValueError("MCP resources/read returned invalid contents")
+                result["resource_reads"][uri] = response
+            except ValueError as exc:
+                result["resource_reads"][uri] = {"error": str(exc)}
 
-    for uri in uris_to_read:
+    if include_runtime and call_has_result(result["calls"]["initialize"]):
         try:
-            result["resource_reads"][uri] = rpc(url, auth, "resources/read", {"uri": uri}, next_id)
-        except Exception as exc:  # noqa: BLE001
-            result["resource_reads"][uri] = {"error": str(exc)}
-        next_id += 1
-
-    if args.strict:
-        try:
-            result["status_tool_call"] = rpc(
-                url,
-                auth,
-                "tools/call",
-                {"name": "tavo_status", "arguments": {}},
-                next_id,
-            )
-        except Exception as exc:  # noqa: BLE001 - preserve redacted diagnostic detail
+            result["status_tool_call"] = client.request("tools/call", {"name": "tavo_status", "arguments": {}})
+        except ValueError as exc:
             result["status_tool_call"] = {"error": str(exc)}
 
     result["summary"] = summarize_surface(result)
+    return redact_credentials(result, client.authorization, client.session_id)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Dump read-only public Tavo MCP surface metadata by default.")
+    parser.add_argument("--endpoint-json", default="")
+    parser.add_argument("--url", default="", help="Tavo endpoint. Defaults to TAVO_MCP_URL.")
+    parser.add_argument("--auth", help="Legacy option. Prefer TAVO_MCP_AUTH to keep credentials out of arguments.")
+    parser.add_argument("--output", default="")
+    parser.add_argument("--require-initialize", action="store_true", help="Compatibility option. Initialization is always required.")
+    parser.add_argument("--require-tools-list", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--strict-public", action="store_true", help="Require successful initialization, complete lists and all selected public resources.")
+    mode.add_argument("--strict", action="store_true", help="Run the historical host validation gate, including private runtime data and tavo_status.")
+    args = parser.parse_args()
+
+    url, auth = resolve_endpoint(args.url, args.auth, args.endpoint_json)
+    if not url:
+        print("No MCP URL found. Provide --url, TAVO_MCP_URL, or --endpoint-json.", file=sys.stderr)
+        return 2
+    try:
+        client = McpClient(url, auth, timeout=20)
+    except ValueError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
+
+    output_dir = Path(args.output).expanduser() if args.output else Path(tempfile.mkdtemp(prefix="tavo-mcp-surface-"))
+    output_dir.mkdir(parents=True, exist_ok=True)
+    result = capture_surface(client, include_runtime=args.strict)
     output_path = output_dir / "mcp_surface.json"
     output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"mcp_surface={output_path}")
 
-    required_methods: set[str] = set()
-    if args.require_initialize or args.strict:
-        required_methods.add("initialize")
-    if args.require_tools_list or args.strict:
+    required_methods = {"initialize"}
+    if args.require_tools_list:
         required_methods.add("tools/list")
-    if args.strict:
-        required_methods.update({"resources/list", "resources/templates/list", "prompts/list"})
     failed_required = [method for method in sorted(required_methods) if not call_has_result(result["calls"].get(method, {}))]
     if failed_required:
         print(f"required MCP calls failed: {', '.join(failed_required)}", file=sys.stderr)
         return 1
-    if args.strict:
-        failures = strict_failures(result)
+    if args.strict_public or args.strict:
+        failures = strict_failures(result, include_runtime=args.strict)
         if failures:
             print(f"strict MCP gate failed: {', '.join(failures)}", file=sys.stderr)
             return 1

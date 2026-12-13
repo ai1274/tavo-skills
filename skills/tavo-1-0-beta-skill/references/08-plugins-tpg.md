@@ -5,8 +5,8 @@ This reference covers current Tavo plugin packaging, runtime entry points, Hooks
 ## Evidence Snapshot
 
 - Official pages: `https://docs.tavoai.dev/cn/guides/plugins/`, `https://docs.tavoai.dev/cn/guides/plugin-development/`, and the tutorial `https://docs.tavoai.dev/cn/guides/plugin-development-guide/`.
-- `official-current`: 14-page Chinese corpus routed by `$tavo-skill` `references/official-current/`, refreshed `2026-09-23`. The plugin-development-guide page is an MCP+Agent first-plugin tutorial, not Memory Steward workflow. The 2026-09-23 plugin pages add chat document parsing and `contributes.fileProcessors`; `generation:prepare` no longer declares a shared 55-second host budget.
-- `mcp-runtime`: Tavo `1.6.0` snapshot in `references/35-tavo-160-mcp-evidence.md`. Its compatibility table is still byte-identical to `references/33-tavo-132-plugin-compatibility.md`. The 1.5.0 snapshot in `references/34-tavo-150-mcp-evidence.md` remains the prior identity-only refresh. Retained 1.0.0 strict gate in `assets/evidence/1.0.0/20260811-gate.json` remains prior-version readability evidence.
+- `official-current`: the current plugin chapter covers custom events and the plugin-development guide covers the first-plugin tutorial. The 2026-09-23 chapters added chat document parsing and `contributes.fileProcessors` and removed the declared shared 55-second `generation:prepare` host budget. [Plugin development](https://docs.tavoai.dev/cn/guides/plugin-development/)
+- `mcp-runtime`: the 2026-12-13 1.16.0 capture declares minimum-version requirements for fullscreen fragments and `tavo.app.getEnvironment()`. Read the target host compatibility resource for the capabilities used. [1.16.0 capture](41-tavo-1160-mcp-evidence.md)
 - `live-verified`: the 1.0 minimal plugin-center lifecycle/action case in `assets/evidence/1.0.0/20260807-agent-loop-mcp-live-matrix.json`.
 - `prior-version`: the 0.93 zero-real plugin matrix remains the broader SemVer/localization/backup baseline, while `assets/evidence/0.92.0/20260717-live-matrix.json` remains the detailed entry/config/Hook/TTS baseline when newer overlays did not repeat the same atomic behavior.
 

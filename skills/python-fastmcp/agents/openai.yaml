@@ -1,0 +1,3 @@
+interface:
+  display_name: "Python-FastMCP"
+  short_description: "设计 FastMCP 项目结构、工具与子服务，排查传输、异步和 SQLite 问题"

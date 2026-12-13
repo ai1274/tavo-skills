@@ -6,7 +6,7 @@ Historical crawl source: `https://docs.tavoai.dev/cn/`
 
 Retained crawl result on 2026-09-11: `fetched_pages=84`, `unfetched_count=1`, `errors=1`. The unfetched discovered URL is `https://docs.tavoai.dev/cn/guides/chat/import-export/`.
 
-The 2026-11-23 [technical documentation check](public-release-sources.md#2026-11-23-技术文档核对) covered 18 chapters (four updated, 14 unchanged). The URL list below retains its historical crawl scope, with later additions.
+The 2026-11-27 [technical documentation check](public-release-sources.md#2026-11-27-技术文档核对) covered 19 chapters (nine updated, nine unchanged, one added). The URL list below retains its historical crawl scope, with later additions.
 
 The retained 2026-09-11 crawl was performed by `scripts/fetch_official_docs.py`; no non-Markdown snapshot is committed. The temporary normalized manifest and text output are task evidence only. The 2026-07-16 83-page files below remain a historical comparison baseline.
 
@@ -21,7 +21,7 @@ This IA list retains the 2026-09-11 `docs.tavoai.dev/cn` crawl baseline, with da
 ## Version Note
 
 - The retained 84-page crawl does not expose a dedicated changelog or release-notes URL.
-- The retained 0.92 runtime evidence is historical. For the latest dated discovery in this repository see the [1.12.0 MCP public summary](../../tavo-1-0-beta-skill/references/39-tavo-1120-mcp-evidence.md).
+- The retained 0.92 runtime evidence is historical. The latest dated local discovery recorded in this repository is the [2026-12-13 1.16.0 MCP summary](../../tavo-1-0-beta-skill/references/41-tavo-1160-mcp-evidence.md).
 - Use the mapped pages for exact current declarations. This URL map intentionally does not infer a release changelog from documentation diffs.
 - Unchanged mirror bodies retain their earlier sync dates. Earlier MCP or Android observations remain scoped to the tested version.
 
@@ -119,6 +119,7 @@ This IA list retains the 2026-09-11 `docs.tavoai.dev/cn` crawl baseline, with da
 | [正则](https://docs.tavoai.dev/cn/guides/regular/) | `references/official-current/regular.md` |
 | [长记忆](https://docs.tavoai.dev/cn/guides/long-memory/) | `references/official-current/long-memory.md` |
 | [高级前端渲染](https://docs.tavoai.dev/cn/guides/advanced-rendering/) | `references/official-current/advanced-rendering.md` |
+| [应用导航 URI](https://docs.tavoai.dev/cn/guides/navigation-uri/) | `references/official-current/navigation-uri.md` |
 | [工具调用](https://docs.tavoai.dev/cn/guides/tool-calling/) | `references/official-current/tool-calling.md` |
 | [TavoJS API](https://docs.tavoai.dev/cn/guides/javascript-api/) | `references/official-current/javascript-api.md` |
 | [决策开发指南](https://docs.tavoai.dev/cn/guides/decision-api/) | `references/official-current/decision-api.md` |
@@ -159,7 +160,7 @@ This IA list retains the 2026-09-11 `docs.tavoai.dev/cn` crawl baseline, with da
 
 ## Refresh Practice
 
-- Follow the official links or use independently sourced local snapshots for the 18 selected chapters. Check official sources before adding later-current or out-of-scope facts. The existing fetch/normalize scripts own HTML crawls, not full-export chapter extraction.
+- Follow the official links or use independently sourced local snapshots for the 19 selected chapters. Check official sources before adding later-current or out-of-scope facts. The existing fetch/normalize scripts own HTML crawls, not full-export chapter extraction.
 - Keep this file as the official IA index; detailed summaries belong in the topic references.
 - A complete crawl must report `complete=true`, `unfetched_count=0`, and `errors=0`.
 - If a page disappears or changes title, mark the change in the topic reference and keep old claims out of current answers.
@@ -179,8 +180,7 @@ Archived inventories describe what is bundled, not an execution plan. Inspect sc
 
 - `scripts/fetch_official_docs.py`: crawl the current official docs site into a timestamped local evidence folder and emit `url_map.json`.
 - `scripts/normalize_official_docs.py`: turn a docs crawl into a durable manifest with topic, hash, line count, and reference routing metadata.
-- `scripts/dump_mcp_surface.py`: read/list the connected Tavo MCP server surface and redact authorization values in saved output.
-- `scripts/test_dump_mcp_surface.py`: verify the strict MCP gate requires all five top-level reads, every selected runtime document, and a successful read-only `tavo_status` call.
+- `scripts/dump_mcp_surface.py` and `scripts/test_dump_mcp_surface.py`: retained for historical phone diagnostics. Use the [MCP branch public discovery CLI](../../tavo-1-0-beta-skill/references/11-mcp-runtime.md) with `--strict-public` for current discovery.
 - `scripts/normalize_mcp_surface.py`: turn a redacted MCP dump into a compact tools/resources/templates index with risk labels.
 - `scripts/tavo_mcp_client.py`: call Tavo MCP JSON-RPC methods and tools through the correct `tools/call` path with redacted output by default.
 - `scripts/tavo_phone_capture.py`: capture ADB device state, Tavo package/window state, UIAutomator XML, and screenshot evidence.
@@ -227,7 +227,7 @@ Archived inventories describe what is bundled, not an execution plan. Inspect sc
 | File | Purpose |
 | --- | --- |
 | `references/00-source-of-truth.md` | Evidence hierarchy, source labels, stale-source policy, and old-skill quarantine rules. |
-| `references/01-official-url-map.md` | Historical full-site IA and current 16-topic technical-export mapping. |
+| `references/01-official-url-map.md` | Historical full-site IA and current technical chapter mapping. |
 | `references/official-current/*.md` | Official technical chapter snapshots; see the sync manifest for coverage and dates. |
 | `references/02-capabilities-overview.md` | Main entry for answering Tavo capability questions and inferring unusual feature boundaries. |
 | `references/03-characters-cards-personas.md` | Character cards, personas, PNG cards, imports, exports, and compatibility boundaries. |

@@ -1,12 +1,14 @@
 # Source Of Truth
 
-> 公开发行收录说明与摘要。完整官网镜像及现场捕获保存在本地，来源与复核方法见[技术文档与证据](../../tavo-skill/references/public-release-sources.md)。
+> 公开发行收录说明与去敏摘要。官网全文和现场捕获不随包分发，来源与复核方法见[技术文档与证据](../../tavo-skill/references/public-release-sources.md)。
 
 This file defines how the Tavo skill decides what is current, what is inferred, and what is historical.
 
 ## Current Official Documentation Baseline
 
-The official documentation comparison covered 18 Chinese technical chapters on 2026-11-23. Four chapters changed and 14 were unchanged. [Public sources](../../tavo-skill/references/public-release-sources.md)
+The `official-current` corpus covers 19 selected Chinese technical chapters verified on 2026-11-27. It updates nine chapters, retains nine, and adds `navigation-uri`. [2026-11-27 global sync manifest](../../tavo-skill/references/public-release-sources.md)
+
+The previous targeted check on 2026-11-18 covered 17 chapters, with five updated files and twelve retained. [2026-11-18 global sync manifest](../../tavo-skill/references/public-release-sources.md)
 
 ### Historical Public Crawl
 
@@ -16,7 +18,15 @@ The official documentation comparison covered 18 Chinese technical chapters on 2
 
 ## Latest Captured MCP Snapshot
 
-The local instance reported Tavo `1.12.0` (build `1120`) on 2026-11-23. Discovery returned 112 tools, 21 resources, 8 templates and 0 prompts. The evidence includes 19 public reads and synthetic plugin checks. [1.12.0 evidence](39-tavo-1120-mcp-evidence.md) · [Historical 1.11.0 evidence](38-tavo-1110-mcp-evidence.md)
+On 2026-12-13, the authorized local instance reported Tavo `1.16.0` / build `1160`. Public discovery recorded 112 tools, 21 resources, eight templates, zero prompts and 19 public reads. This is dated evidence for that instance. [1.16.0 MCP evidence](41-tavo-1160-mcp-evidence.md). The [1.15.0 capture](40-tavo-1150-mcp-evidence.md) remains a historical comparison.
+
+## Historical 1.12.0 MCP Snapshot
+
+On 2026-11-20, the version tools returned Tavo `1.12.0` and app build `1120`. MCP negotiated `2025-06-18` and exposed 112 tools, 21 resources, 8 resource templates and 0 prompts. Of the 19 public resources read, only `tavo://docs/tavojs` and `tavo://docs/plugins` differed from 1.11.0. Tool descriptors and schemas matched. The capture verifies discovery and public declarations. [1.12.0 MCP evidence](39-tavo-1120-mcp-evidence.md)
+
+## Historical 1.11.0 MCP Snapshot
+
+The 2026-11-18 capture of Tavo `1.11.0` / build `1110` also recorded 112 tools, 21 resources, 8 resource templates, 0 prompts and 19 public reads. It remains a version-scoped record of discovery and public declarations. [1.11.0 MCP evidence](38-tavo-1110-mcp-evidence.md)
 
 ## Historical 1.10.0 MCP Snapshot
 
@@ -56,7 +66,7 @@ The retained official crawl has no dedicated release-notes page and does not des
 
 For **declared capabilities and field shapes**:
 
-1. `official-current`: the latest crawl of `https://docs.tavoai.dev/cn/` produced by `scripts/fetch_official_docs.py`.
+1. Use the `official-current` corpus for its selected chapters and the relevant official page for other topics.
 2. `release-announcement`: current release bullets only for identifying likely deltas.
 3. `mcp-runtime`: live tools, resources, schemas, runtime docs, and read-only app state from the connected phone.
 4. `historical`: older Tavo-family skills, old probe logs, and old generated guides.
@@ -108,7 +118,7 @@ For non-trivial capability answers, state the evidence tier briefly:
 ```bash
 python3 scripts/fetch_official_docs.py --output /tmp/tavo-official-docs-current
 python3 scripts/normalize_official_docs.py
-python3 scripts/dump_mcp_surface.py --strict --output /tmp/tavo-mcp-surface-current
+python3 scripts/dump_mcp_surface.py --strict-public --output /tmp/tavo-mcp-surface-current
 python3 scripts/compare_mcp_surfaces.py <previous-mcp-surface.json> <current-mcp-surface.json>
 ```
 

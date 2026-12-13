@@ -5,8 +5,8 @@ This reference covers current Tavo plugin packaging, runtime entry points, Hooks
 ## Evidence Snapshot
 
 - Official pages: `https://docs.tavoai.dev/cn/guides/plugins/`, `https://docs.tavoai.dev/cn/guides/plugin-development/`, and the tutorial `https://docs.tavoai.dev/cn/guides/plugin-development-guide/`.
-- `official-current`: 14-page Chinese corpus under `references/official-current/`, refreshed `2026-09-23` from `llms-full.txt`. Start there for Manifest v2, `lastMessageActions`, chat-page insets, and `fileProcessors`. The plugin-development-guide page is an MCP+Agent first-plugin tutorial, not this repository's Memory Steward workflow. The 2026-09-23 plugin-development page no longer declares a shared 55-second `generation:prepare` host budget.
-- `mcp-runtime`: Tavo `1.6.0` read-only snapshot in `$tavo-1-0-beta-skill` `references/35-tavo-160-mcp-evidence.md`. The plugin capability table remains `references/33-tavo-132-plugin-compatibility.md` because `tavo://docs/plugins/compatibility` is byte-identical to the 1.3.2 body.
+- `official-current`: consult the current plugin chapter for Manifest v2, `lastMessageActions`, chat-page insets, `fileProcessors`, and custom events. The plugin-development-guide page is an MCP+Agent first-plugin tutorial. The 2026-09-23 chapter update removed the declared shared 55-second `generation:prepare` host budget. [Plugin development](https://docs.tavoai.dev/cn/guides/plugin-development/)
+- `mcp-runtime`: the 2026-12-13 1.16.0 capture declares minimum-version requirements for fullscreen fragments and `tavo.app.getEnvironment()`. Read the target host compatibility resource for the capabilities used. [1.16.0 capture](../../tavo-1-0-beta-skill/references/41-tavo-1160-mcp-evidence.md)
 - `prior-version/live-verified`: retained 0.92 atomic summary `assets/evidence/0.92.0/20260717-live-matrix.json`. Entry-only, legacy, dual-entry precedence, config reads, input Hooks, generation prepare/success, structured input send, positive package variants, update preservation, and Backup B restoration have bounded 0.92 proof. Notification, generation-source, and TTS cases remain mixed.
 
 Plugins are `.tpg` zip packages available since v0.91.0. Use a plugin when behavior should be reusable across characters or chats; use ordinary character/message TavoJS when behavior belongs to one card.
@@ -52,7 +52,7 @@ Common optional fields:
 
 - `entry`: package-relative entry script.
 - `cover`, `releaseNotes`.
-- `minAppVersion`: optional valid SemVer for v2, compared before install. Set it to the highest `since` among used capabilities with `affectsMinimum=true` from `$tavo-1-0-beta-skill` `references/33-tavo-132-plugin-compatibility.md`. Do not default it to the current Tavo version.
+- `minAppVersion`: optional valid SemVer for v2, compared before install. Use the highest `since` among used capabilities with `affectsMinimum=true` in the target host's `tavo://docs/plugins/compatibility`. Verify capabilities absent from that resource against the target host before setting a minimum.
 - `permissions`: declarative capability names such as `input`, `message`, `generate`, `variable`, `file`, `network`, and `tts`.
 - `contributes`: settings, input actions, sidebar actions, last-message actions, and HTML fragments.
 

@@ -4,13 +4,14 @@ Use this file first when the user asks broad or unusual questions such as "Tavo 
 
 Current evidence baseline:
 
-- `official-current`: the 17-page official technical corpus verified on 2026-11-18 (five updated, twelve byte-identical); this is a targeted check, not a new full-site crawl.
-- `mcp-runtime`: Tavo `1.11.0` / build `1110` on 2026-11-18: `112/21/8/0` tools/resources/templates/prompts and 19 public reads. Discovery and declarations only. See [the versioned comparison](38-tavo-1110-mcp-evidence.md).
+- The 2026-11-27 `official-current` sync verified 19 selected Chinese technical chapters. [Global sync manifest](../../tavo-skill/references/public-release-sources.md)
+- The 2026-12-13 `mcp-runtime` capture recorded the authorized local Tavo `1.16.0` / build `1160` instance, protocol `2025-06-18`, 112 tools, 21 resources, eight resource templates, zero prompts and 19 public reads. [1.16.0 MCP evidence](41-tavo-1160-mcp-evidence.md)
 
 Historical evidence baseline (original dates and scope retained):
 
 - `historical official`: 84/84 pages fetched on 2026-08-09 from `https://docs.tavoai.dev/cn/` with 0 errors and 0 unfetched URLs; this public crawl includes the Tool Calling page and is later than the connected 1.0 build.
 - `release-announcement`: the user-provided Tavo 1.1 official announcement is first-party declaration evidence. It is distinct from the 1.0 notice, docs crawl, and MCP gate; treat every 1.1 bullet below as a test lead until docs/runtime/live evidence resolves its contract.
+- The version-scoped 2026-11-18 `mcp-runtime` snapshot records Tavo `1.11.0` / build `1110`, 112 tools, 21 resources, 8 resource templates, 0 prompts and 19 public reads. [1.11.0 MCP evidence](38-tavo-1110-mcp-evidence.md)
 - `prior-version/mcp-runtime`: Tavo `1.2.5`, protocol `2025-06-18`, 96 tools, 20 resources, 8 resource templates, 0 prompts, selected docs/capabilities reads, and a successful read-only status call in `references/29-tavo-125-mcp-evidence.md` and `assets/evidence/1.2.5/20260823-readonly-snapshot.json`.
 - `prior-version/mcp-runtime`: Tavo `1.1.0`, protocol `2025-06-18`, 95 tools, 20 resources, 8 resource templates, 0 prompts, and the strict selected-resource gate in `assets/evidence/1.1.0/20260812-gate.json`.
 - `prior-version/live-verified`: the 2026-08-07 1.0 Agent Loop/MCP overlay in `assets/evidence/1.0.0/20260807-agent-loop-mcp-live-matrix.json`. It promotes only explicitly versioned 1.0 tool-loop, memory, message, and plugin-center axes.
@@ -18,6 +19,8 @@ Historical evidence baseline (original dates and scope retained):
 - `historical-derived`: reusable creative guidance from the old `tavo-studio` skill that does not conflict with official docs, kept as guidance until live verification.
 
 The retained public declaration delta includes native Tool Calling, CCv2/CCv3/SillyTavern TavoJS imports, `tavo.memory.append`, `tavo.utils.ask`, image preview, MCP memory tools, plugin localization/fallback/rerender rules, unsupported higher `specVersion` rejection, and simple non-empty macro `#if` blocks. These declarations remain separate from runtime reliability evidence.
+
+The 1.12.0 capture verifies public declarations for the Decisions API and plugin custom events. The compatibility resource matches 1.11.0, and neither API has a declared `since` version.
 
 ## Tavo 1.1 Official Announcement (Historical)
 
@@ -47,8 +50,10 @@ Use the announcement to select targeted validation. Do not infer that every decl
 | Chat | Start chat, chat actions, advanced chat settings, group chat, history import/export, translation. | `references/04-chat-workflows.md` |
 | Prompt authoring | Presets, worldbooks, regex, long memory, macros, EJS templates. | `references/05-prompt-authoring.md`, `references/06-macros-ejs.md` |
 | Rendering and scripting | Advanced Rendering for HTML/CSS in chat bubbles; TavoJS API for variables, messages, chats, assets, memory, generation, images, TTS, files, input, app version, and utilities. | `references/07-rendering-tavojs.md` |
+| Decisions API | TavoJS is the only declared interface for this API. Character scripts and plugins call `tavo.decision.evaluate` using the default Decisions API connection in `noul`, `choice`, `score` or `box` mode. Plugins require `generate` permission. | [Decisions API](https://docs.tavoai.dev/cn/guides/decision-api/) |
 | Native Agent Loop | In-chat model tool calling for Tavo objects, user dialogs, and web fetch; dynamic three-tool discovery or direct full-catalog loading. | `references/28-tavo-100-live-evidence.md`, `references/10-app-settings-data.md` |
 | Plugins | `.tpg` plugin packages since v0.91.0; current `specVersion: 2`, SemVer/min-app validation, package i18n, root `entry.js`, settings/config/i18n reads, actions, fragments, Hooks, TTS, and declarative permissions. | `references/08-plugins-tpg.md` |
+| Plugin custom events | `tavo.plugin.on` and `tavo.plugin.emit` connect `entry.js` with Advanced Rendering HTML contributed to `/chat` in the same plugin and chat. The bridge excludes `/messages` HTML. | [Plugin development](https://docs.tavoai.dev/cn/guides/plugin-development/) |
 | Media | Voice provider setup, voice API settings/binding/TTS, image provider/generation/sending, plus 0.93 native ASR UI with OpenRouter and configurable parameters. | `references/09-media-voice-image.md` |
 | App data | Theme, backup/restore, storage cleanup, custom shortcuts, quick group speech. | `references/10-app-settings-data.md` |
 | MCP | Built-in MCP Server since v0.91.0 for agents to read runtime docs and operate exposed app objects. | `references/11-mcp-runtime.md` |

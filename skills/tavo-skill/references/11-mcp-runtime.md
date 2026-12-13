@@ -13,7 +13,7 @@ For the current official MCP Server chapter, use [the official mirror](https://d
 
 Preferred access for this workflow is direct HTTP JSON-RPC. Invoke app tools through `tools/call`; do not treat tool names as top-level JSON-RPC methods.
 
-For authorized public discovery use [the current connection procedure](../../tavo-1-0-beta-skill/references/11-mcp-runtime.md) and [the retained 1.11.0 evidence](../../tavo-1-0-beta-skill/references/38-tavo-1110-mcp-evidence.md). The rest of this document describes legacy compatibility and phone validation, not required discovery.
+For authorized public discovery use the [connection procedure and CLI](../../tavo-1-0-beta-skill/references/11-mcp-runtime.md) and [1.16.0 discovery record](../../tavo-1-0-beta-skill/references/41-tavo-1160-mcp-evidence.md). The remaining sections describe legacy compatibility and phone validation.
 
 The Tavo 1.1 official announcement declares theme CRUD/realtime refresh, external-file import/file listing, broader chat fields, web search, and native Tool behavior. This is `release-announcement` only; do not infer MCP parameter shapes or successful writes from the announcement.
 
