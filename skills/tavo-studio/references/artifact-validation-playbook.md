@@ -52,6 +52,7 @@ Check:
 - manifest identity, version, entry/actions/hooks/settings fields match current owner;
 - for a plugin update, read back the packaged version and resolved `releaseNotes`. Match them to the updated sources and the retained plugin changes;
 - for a new user-facing plugin or a metadata change, read the packaged manifest and any referenced locale files: verify the intended author and that the description includes the actual entry point, operating steps and relevant caveats; do not count a repository-only README;
+- for plugin artwork, resolve `cover` and declared image paths against the archive with exact case. Decode and preview the packaged images. If the target has no plugin icon field, check the separately delivered icon and identify it as a standalone asset.
 - archive structure comes from the builder;
 - generated package is not edited afterward;
 - install payload uses discovered current schema;

@@ -2,7 +2,7 @@
 
 面向 Tavo 创作者和插件开发者的 Agent Skills。通过 `$tavo` 按交付物选择平台文档、MCP、插件工程或角色卡等分支，并在需要时加载设计、测试和 Python FastMCP 等配套技能。
 
-当前包含 **16 个技能目录**，覆盖 `tavo` 入口直接路由的全部 **15 个目标技能**。本次同步以 2026-12-13 的本机维护版本及现有路由为依据。
+当前包含 **16 个技能目录**，覆盖 `tavo` 入口直接路由的全部 **15 个目标技能**。本次技能更新日期为 2026-12-17。
 
 ## 安装
 
@@ -28,6 +28,8 @@ git clone https://github.com/ai1274/tavo-skills.git
 - `$tavo` 为现有插件接入 Python FastMCP 后端，让用户选择已启用的出站 MCP 连接，再按工具原名调用并校验结果。
 - `$tavo` 制作 CCv3 角色卡及配套世界书、卡内正则，核对 PNG 中的封装数据。
 - `$tavo` 使用当前项目已有的 `graphify-out` 查询指定模块的依赖关系。
+
+开发插件时，`$tavo` 会分别检查图标和封面，保留可用原图，只生成缺失的素材。图标突出核心功能，封面展示典型场景。位图生成依赖客户端提供的图像工具。构建后会检查包内图片和引用。只要求评审或排查时保持只读。[图标与封面规则](skills/tavo-studio/SKILL.md#插件图标与封面)
 
 插件开发按当前任务完善功能、修复已证实的缺口，并用测量定位性能瓶颈。交付插件更新时同步版本号与本版说明。[插件优化流程](skills/tavo-studio/references/plugin-performance.md)
 
@@ -63,7 +65,9 @@ git clone https://github.com/ai1274/tavo-skills.git
 
 ## MCP 与插件验证
 
-在 Tavo 设置中启用入站 MCP Server，并提供当前任务获授权的实例地址。同机地址示例为 `http://127.0.0.1:7347/mcp`，首选直连 HTTP JSON-RPC。认证凭据通过当次环境变量或独立配置注入，只发往授权地址。[MCP 运行手册](skills/tavo-1-0-beta-skill/references/11-mcp-runtime.md)
+在 Tavo 设置中启用入站 MCP Server，并提供当前任务获授权的实例地址。查阅和实测该实例时只使用指定的 MCP 连接。即使连接失败、权限不足或工具缺失，也不改用 Computer Use 操控桌面或浏览器。未验证项会单独列出。[MCP 运行手册](skills/tavo-1-0-beta-skill/references/11-mcp-runtime.md)
+
+在当次进程中设置 `TAVO_MCP_URL`，需要认证时配对注入 `TAVO_MCP_AUTH`。仅从配置文件读取地址时，客户端不会附加未绑定地址的环境认证信息。客户端收到 `isError: true` 时返回退出码 `1`。即使退出码为 `0`，仍需核对工具的业务诊断。
 
 公开发现脚本使用 `--strict-public` 检查初始化、分页清单和公开文档资源。历史 `--strict` 还会读取运行时资料并调用 `tavo_status`，使用前需要覆盖该范围的授权。
 

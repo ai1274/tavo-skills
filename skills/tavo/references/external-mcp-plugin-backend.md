@@ -4,7 +4,7 @@
 
 插件调用的是用户在 Tavo 中启用的**业务后端**，不是 Tavo 自己的入站管理接口。本文只讲出站 MCP；不要在 WebView 里硬编码后端 URL、拼 JSON-RPC 或另存 Bearer。Python 服务的实现由 [$python-fastmcp](../../python-fastmcp/SKILL.md) 指导。Windows 后端在项目根目录（分离项目通常为 `backend/`）提供 [`start.bat` 启动器](../../python-fastmcp/assets/windows/start.bat)，调用已验证的桌面入口。以服务就绪后输出的业务 URL 为准。
 
-接入前，按 `$python-fastmcp` 的[运行依赖与包源](../../python-fastmcp/references/project-layout.md#运行依赖与包源)安装该后端自己的 `requirements.txt` 并验证启动，再在 Tavo 中配置连接。
+接入现有服务时先复用已启用的连接。需要本地部署 Python 后端时，按 `$python-fastmcp` 的[运行依赖与包源](../../python-fastmcp/references/project-layout.md#运行依赖与包源)核对环境。安装依赖、启动服务和修改 Tavo 连接配置分别按授权执行。
 
 ## 工程分工与工具契约
 

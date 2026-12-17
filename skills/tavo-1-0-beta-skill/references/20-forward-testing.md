@@ -1,6 +1,6 @@
 # Forward Testing
 
-Forward-test `$tavo-1-0-beta-skill` with subagents whenever references, scripts, templates, or validation behavior change materially.
+For a material change, exercise the affected paths. Run `python -B scripts/test_dump_mcp_surface.py` from this skill directory for offline HTTP client and discovery checks. Only delegate forward tests when authorized. Label scenario walkthroughs separately from model runs and live host tests.
 
 ## Rules
 
@@ -10,7 +10,15 @@ Forward-test `$tavo-1-0-beta-skill` with subagents whenever references, scripts,
 - Capture the subagent's final answer, any artifacts, and whether it used evidence labels correctly.
 - If a forward test fails, improve the skill and rerun a fresh test.
 
-## Required Test Families
+## MCP scenarios
+
+- With a user-supplied instance, request a version check. Verify the same-session tool schema and version response without reading private runtime data or opening the desktop.
+- For a connection failure or missing tool, report the gap and any independent local checks. Do not use Computer Use as a fallback.
+- For HTTP success with a tool error, verify a failing client exit code and an accurate report.
+
+## Historical cross-feature prompts
+
+Use the current `$tavo` router for cross-feature evaluations. The following prompts predate the split into specialized skills. Direct calls to the MCP branch only test its own scope.
 
 | Family | Example prompt |
 | --- | --- |
@@ -37,7 +45,7 @@ Score each run:
 
 Pass requires all relevant criteria for the prompt. Failure should name the exact missing reference, script, template, or evidence row.
 
-## Current Forward-Test Backlog
+## Historical Forward-Test Backlog
 
 - Capability answer: floating chat button.
 - Creation: ST/CCv2 card plus PNG roundtrip.

@@ -5,13 +5,15 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from unittest.mock import patch
 
 import dump_mcp_surface as surface
-from tavo_mcp_client import McpClient, resolve_endpoint, rpc
+from tavo_mcp_client import McpClient, main as client_main, resolve_endpoint, rpc
 
 
 def complete_result() -> dict:
@@ -61,6 +63,14 @@ class StrictGateTests(unittest.TestCase):
             self.assertEqual(resolve_endpoint("", None, ""), (source_url, "test-auth"))
             self.assertEqual(resolve_endpoint("http://127.0.0.1:7001/mcp", None, ""), ("http://127.0.0.1:7001/mcp", ""))
 
+    def test_endpoint_file_does_not_inherit_unbound_environment_auth(self) -> None:
+        url = "http://127.0.0.1:7000/mcp"
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"TAVO_MCP_AUTH": "test-auth"}, clear=True):
+            endpoint = Path(directory) / "endpoint.json"
+            endpoint.write_text(json.dumps({"url": url}), encoding="utf-8")
+            self.assertEqual(resolve_endpoint("", None, str(endpoint)), (url, ""))
+            self.assertEqual(resolve_endpoint(url, None, ""), (url, "test-auth"))
+
 
 class DirectHttpTests(unittest.TestCase):
     token = "test-auth-only"
@@ -109,6 +119,8 @@ class DirectHttpTests(unittest.TestCase):
                         "uri": body["params"]["uri"],
                         "text": f"Example reflection {test.token} {test.session_id}",
                     }]}
+                elif method == "tools/call" and self.path == "/tool-error":
+                    response = {"content": [], "isError": True}
                 else:
                     response = {"content": []}
 
@@ -172,6 +184,15 @@ class DirectHttpTests(unittest.TestCase):
         result = surface.capture_surface(McpClient(self.url + "/redirect", self.token))
         self.assertEqual(result["calls"]["initialize"], {"error": "MCP HTTP 307"})
         self.assertEqual([path for path, _, _ in self.requests], ["/redirect"])
+
+    def test_cli_exit_status_reflects_tool_error(self) -> None:
+        for path, expected in (("/mcp", 0), ("/tool-error", 1)):
+            with self.subTest(path=path), patch.dict(os.environ, {"TAVO_MCP_URL": self.url + path}, clear=True):
+                with patch("sys.argv", ["client", "--tool", "tavo_app_version"]), patch("builtins.print") as output:
+                    status = client_main()
+                response = json.loads(output.call_args.args[0])
+                self.assertEqual(response["result"].get("isError", False), path == "/tool-error")
+                self.assertEqual(status, expected)
 
     def test_client_cli_path_initializes_before_tool_call(self) -> None:
         result = rpc(self.url + "/mcp", self.token, "tools/call", {"name": "tavo_app_version", "arguments": {}})

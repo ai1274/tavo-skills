@@ -159,9 +159,10 @@ def load_endpoint(path: str) -> dict[str, str]:
 def resolve_endpoint(url: str, auth: str | None, endpoint_path: str) -> tuple[str, str]:
     endpoint = load_endpoint(endpoint_path)
     environment_url = os.environ.get("TAVO_MCP_URL", "")
-    url = url or environment_url or endpoint.get("url", "")
-    if auth is None and (not environment_url or url == environment_url):
+    url = url or environment_url
+    if auth is None and url and (not environment_url or url == environment_url):
         auth = os.environ.get("TAVO_MCP_AUTH")
+    url = url or endpoint.get("url", "")
     if auth is None and url == endpoint.get("url"):
         auth = endpoint.get("auth")
     return url, auth or ""
@@ -243,7 +244,9 @@ def main() -> int:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text + "\n", encoding="utf-8")
     print(text)
-    return 0 if "error" not in result else 1
+    if "error" in result or (method == "tools/call" and result["result"].get("isError")):
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

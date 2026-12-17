@@ -20,7 +20,9 @@ Import shape: use [TavoJS character and lorebook declarations](https://docs.tavo
 
 ## Deliverables
 
-Unless the user asks for a different shape, produce:
+For a review, report findings by impact with the affected field, triggering input and evidence. Keep the supplied card unchanged unless edits are requested.
+
+For creation, use these defaults unless the user requests a different shape.
 
 1. A character card JSON using `chara_card_v3` by default. Use `chara_card_v2` only for an explicit compatibility target.
 2. An embedded `data.character_book` only when the card needs lore; add a standalone worldbook only for a separate import or reuse deliverable.
@@ -82,4 +84,4 @@ Read [references/card-package-schema.md](references/card-package-schema.md) for 
 
 At minimum: parse every JSON; verify the card spec, arrays, objects, IDs, and required strings; check worldbook semantics and trigger policy; compile regex where supported and count capture groups against replacements; test representative positive, multiline, empty, malformed, and already-rendered inputs; check paired tags, rule order, HTML/CSS balance, and prompt/display separation; then compare the final package to the frozen contract. Report unverified Tavo import, live rendering, PNG, or mobile behavior instead of implying it passed.
 
-The bundled `validate_tavo_artifact.py` card checker only covers CCv2; do not reject or downgrade a CCv3 package because that tool cannot validate it. For an existing card, preserve user changes and unknown extension fields. For a new card, keep output deterministic and human-reviewable. Do not weaken assertions or delete hard constraints merely to make a validator pass.
+The [legacy card checker](../tavo-skill/scripts/validate_tavo_artifact.py) only covers CCv2. Do not reject or downgrade a CCv3 package because that tool cannot validate it. For an existing card, preserve user changes and unknown extension fields. For a new card, keep output deterministic and human-reviewable. Do not weaken assertions or delete hard constraints merely to make a validator pass.
